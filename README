@@ -1,0 +1,130 @@
+***********************
+CS:APP Data Lab
+学生指南
+***********************
+
+你的目标是修改 bits.c 文件，使其通过 btest 中的所有测试，
+同时不违反任何编码规则。
+
+
+*********
+0. 文件说明：
+*********
+
+Makefile	- 用于编译 btest, fshow, ishow
+README		- 本文件
+bits.c		- 你需要修改并提交的文件
+bits.h		- 头文件
+btest.c		- 主测试程序
+  btest.h	- 用于构建 btest
+  decl.c	- 用于构建 btest
+  tests.c       - 用于构建 btest
+  tests-header.c- 用于构建 btest
+dlc*		- 规则检查编译器（Data Lab Compiler）	 
+driver.pl*	- 驱动程序，使用 btest 和 dlc 自动评分 bits.c
+Driverhdrs.pm   - 可选的"挑战教授"比赛的头文件
+fshow.c		- 用于查看浮点数表示的工具
+ishow.c		- 用于查看整数表示的工具
+
+***********************************************************
+1. 修改 bits.c 并使用 dlc 检查合规性
+***********************************************************
+
+重要：在开始之前，请仔细阅读 bits.c 文件中的说明。
+这些说明包含了获得满分所需遵守的编码规则。
+
+使用 dlc 编译器 (./dlc) 自动检查你的 bits.c 是否符合编码规则：
+
+       unix> ./dlc bits.c
+
+如果代码没有问题，dlc 会静默返回。
+否则会打印出问题的相关信息。使用 -e 选项运行 dlc：
+
+    	unix> ./dlc -e bits.c  
+
+可以让 dlc 打印每个函数使用的运算符数量。
+
+一旦你有了符合规则的解决方案，就可以使用 ./btest 程序测试正确性。
+
+*********************
+2. 使用 btest 测试
+*********************
+
+这个目录中的 Makefile 会将你的 bits.c 与其他代码一起编译，
+生成一个名为 btest 的测试程序。
+
+编译并运行 btest 程序，请输入：
+
+    unix> make btest
+    unix> ./btest [可选的命令行参数]
+
+每次修改 bits.c 后都需要重新编译 btest。
+如果切换到另一个平台，你需要先删除旧的 btest 再重新生成。
+使用以下命令：
+
+    unix> make clean
+    unix> make btest
+
+btest 通过对每个函数运行数百万个测试用例来检验代码的正确性。
+它会测试已知边界情况附近的大量数据，比如整数题目的 Tmin 和零，
+以及浮点数题目的零、无穷大、非规约数和规约数的边界等。
+当 btest 检测到某个函数的错误时，它会打印出失败的测试、
+错误的结果和期望的结果，然后终止该函数的测试。
+
+以下是 btest 的命令行选项：
+
+  unix> ./btest -h
+  用法: ./btest [-hg] [-r <n>] [-f <name> [-1|-2|-3 <val>]*] [-T <时间限制>]
+    -1 <val>  指定第一个函数参数
+    -2 <val>  指定第二个函数参数
+    -3 <val>  指定第三个函数参数
+    -f <name> 只测试指定名称的函数
+    -g        用于自动评分的紧凑输出格式，无错误信息
+    -h        打印此帮助信息
+    -r <n>    为所有问题设置统一权重 n
+    -T <lim>  设置超时时间限制
+
+示例：
+
+  测试所有函数的正确性并打印错误信息：
+  unix> ./btest
+
+  以紧凑格式测试所有函数，不打印错误信息：
+  unix> ./btest -g
+
+  测试 foo 函数的正确性：
+  unix> ./btest -f foo
+
+  使用特定参数测试 foo 函数：
+  unix> ./btest -f foo -1 27 -2 0xf
+
+btest 不会检查你的代码是否符合编码规则。请使用 dlc 来做这件事。
+
+*******************
+3. 辅助程序
+*******************
+
+我们提供了 ishow 和 fshow 程序来帮助你理解整数和浮点数的表示。
+每个程序都接受一个十进制或十六进制数作为参数。编译它们请输入：
+
+    unix> make
+
+使用示例：
+
+    unix> ./ishow 0x27
+    Hex = 0x00000027,	Signed = 39,	Unsigned = 39
+
+    unix> ./ishow 27
+    Hex = 0x0000001b,	Signed = 27,	Unsigned = 27
+
+    unix> ./fshow 0x15213243
+    Floating point value 3.255334057e-26
+    Bit Representation 0x15213243, sign = 0, exponent = 0x2a, fraction = 0x213243
+    Normalized.  +1.2593463659 X 2^(-85)
+
+    linux> ./fshow 15213243
+    Floating point value 2.131829405e-38
+    Bit Representation 0x00e822bb, sign = 0, exponent = 0x01, fraction = 0x6822bb
+    Normalized.  +1.8135598898 X 2^(-126)
+
+
